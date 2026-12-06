@@ -7,7 +7,7 @@ and 150-episode reproduction](install/PI0_BASE.md).
 ## Get the data
 
 Use the [BridgeV2 ROI dataset](https://huggingface.co/datasets/lyl010221-pku/deepvision-vla-bridgev2-roi) at its pinned v55 revision.
-From this checkout on Linux, with the Hugging Face CLI, Python 3.12 and uv:
+From this checkout on Linux, with `uv`, Python 3.12, and the Hugging Face CLI (`hf`, installed via e.g. `uv tool install huggingface-hub` or `pip install huggingface-hub`):
 
 ```bash
 set -e
@@ -100,7 +100,14 @@ from the 47 original BridgeData shards.
 - [QwenVLA-OFT H16](install/QWEN_H16_ENVIRONMENT.md) uses the exact backbone and action head for this reproduction, along with their processor and normalization statistics.
 
 For OpenVLA or QwenVLA-OFT, obtain the asset receipt and follow [`prepare launch` and `run`](guides/PUBLIC_CORE.md#run-a-prepared-plan).
-Use [formal reporting](guides/FORMAL_REPORTING.md) to aggregate completed runs.
+To summarize and plot any completed single-model run (16-image pilot or 1,500-image sweep) on CPU without an internal three-model permit:
+
+```bash
+"$DV_REPORT_PYTHON" -m deepvision_vla.diagnostics plot summarize \
+  --run "$RUN" --output "$DV_WORK/run-summary"
+```
+
+This verifies the terminal journal digest recorded in `result/result.json` and writes `summary.json`, `summary.csv`, `curve.png`, and `curve.pdf`. See [formal reporting](guides/FORMAL_REPORTING.md) for the archived three-model formal aggregation protocol.
 OpenVLA reports action MSE. Qwen H16 and official Pi0 base report prediction drift.
 
 For single-frame Grad-CAM from the checkpoint, follow the [three-model attribution guide](guides/ATTRIBUTION.md). See [Bridge action alignment](reference/BRIDGE_ACTION_ALIGNMENT.md) for the verified reference definitions and the supplemental Qwen H1 comparison.

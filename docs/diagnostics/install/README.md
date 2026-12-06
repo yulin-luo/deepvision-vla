@@ -2,9 +2,10 @@
 
 Use a separate Linux environment for each model.
 
-- [OpenVLA](OPENVLA_ENVIRONMENT.md) uses the pinned OpenVLA-7B snapshot.
-- [Official π₀ base](PI0_BASE.md) uses the pinned LeRobot checkpoint.
-- [QwenVLA-OFT H16](QWEN_H16_ENVIRONMENT.md) uses the public Qwen runtime export.
+- [OpenVLA](OPENVLA_ENVIRONMENT.md) uses the pinned OpenVLA-7B snapshot (`docs/diagnostics/install/files/requirements-diagnostics-openvla.txt`, Python 3.10).
+- [Official π₀ base](PI0_BASE.md) uses the pinned LeRobot checkpoint (`requirements/diagnostics-pi0-base.txt`, Python 3.12).
+- [QwenVLA-OFT H16](QWEN_H16_ENVIRONMENT.md) uses the public Qwen runtime export (`requirements/diagnostics-qwen-h16.txt`, Python 3.10).
+- Legacy Bridge-adapted π₀ reference pins (`PI0_ENVIRONMENT.md`, `files/pi0-bridge-inventory.json`, and `files/requirements-diagnostics-pi0.txt`) are retained only for verifying the archived 1,500-episode Bridge π₀ route; new reproductions should use [Official π₀ base](PI0_BASE.md).
 
 Set the working paths in Bash before following the model guide.
 

@@ -48,3 +48,10 @@ wandb/
 /model-cache/
 /datasets/
 /data/
+
+# Diagnostic virtualenvs and local redraw outputs created by reproduction guides
+.venv-*/
+pi0-base-redraw/
+pi0-base-rerun/
+pi0-base-pilot/
+bridgev2-attribution-redraw/

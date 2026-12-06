@@ -22,6 +22,15 @@ python -m pip install -e "$DV_CODE" --no-deps
 python -m pip check
 ```
 
+If you prefer `uv` (for example, on a machine without system Python 3.10), pass `--index-strategy unsafe-best-match` so `uv` resolves PyPI packages alongside the CUDA 13.0 `--extra-index-url`:
+
+```bash
+uv venv --python 3.10 "$DV_WORK/openvla-env"
+uv pip install --python "$DV_WORK/openvla-env/bin/python" --index-strategy unsafe-best-match \
+  -r "$DV_INSTALL/requirements-diagnostics-openvla.txt"
+uv pip install --python "$DV_WORK/openvla-env/bin/python" -e "$DV_CODE" --no-deps
+```
+
 ## Obtain the pinned checkpoint and model source
 
 ```bash

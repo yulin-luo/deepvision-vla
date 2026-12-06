@@ -1,10 +1,12 @@
 # Formal diagnostic reporting
 
-The reporter consumes completed diagnostic journals. It does not load a
+The formal reporter consumes all three completed 1,500-episode diagnostic journals under an explicit analysis permit. It does not load a
 policy, execute a simulator, change ROI qualification or dispatch another
 prediction. The analysis follows the frozen source-paired protocol.
 
-Use a separate CPU-only Python3.12 environment for analysis and plotting:
+> For a single completed user run (such as a 16-image pilot or single-model sweep for OpenVLA or QwenVLA-OFT H16), use `python -m deepvision_vla.diagnostics plot summarize --run "$RUN" --output "$OUT"` instead; it verifies the run's terminal journal digest and plots the masking curves without needing a three-model `analysis-permit.json`.
+
+Use a separate CPU-only Python 3.12 environment for analysis and plotting:
 
 ```bash
 python3.12 -m venv .venv/analysis
@@ -96,7 +98,7 @@ reference evaluation requires that same original codec.
 The analysis permit binds the configuration, reporting/statistics source
 hashes, analysis plan and all three parent/child artifact hashes. It declares
 an available CPU affinity of at most four cores, an original absolute budget
-of at most900 seconds and an8GB memory bound. These limits apply to the
+of at most 900 seconds and an 8 GB memory bound. These limits apply to the
 report process only; it never acquires a GPU lease or starts a child policy.
 An inherited lower soft or hard memory limit is never raised. The resource
 context restores its affinity, environment, soft limit and signal handler,
@@ -109,9 +111,9 @@ independent owned-resource release and a qualified SHA-bound child terminal
 probe. Failed, partial, active or unknown jobs yield a metadata-only gate
 failure; they cannot silently admit partial prediction analysis.
 
-The reporter keeps all1500 requested identities, blocked requests, failures,
+The reporter keeps all 1,500 requested identities, blocked requests, failures,
 unknown entries, missing points, history reuse and aliases. A valid-prefix
-journal with a corrupt tail remains incomplete. No missing metric becomes0.
+journal with a corrupt tail remains incomplete. No missing metric becomes 0.
 Primary and equal-token random-control panels use separate fixed complete
 source cohorts; a missing point removes that source from the entire paired
 panel and remains in its exclusion ledger.
@@ -119,7 +121,7 @@ panel and remains in its exclusion ledger.
 Outputs include JSON, CSV, per-source ledgers and PNG/PDF curves for all four
 preselected layers and eleven nominal keep fractions. Signed baseline and
 last-minus-first-layer differences preserve negative changes. Confidence
-intervals use2000 paired source resamples, seed20261114, and are pointwise,
+intervals use 2,000 paired source resamples, seed 20261114, and are pointwise,
 not simultaneous curve bands. Cache aliases are points, not new replicates.
 
 OpenVLA official GT error, Pi0 source-bound full-H4 reference error and Qwen

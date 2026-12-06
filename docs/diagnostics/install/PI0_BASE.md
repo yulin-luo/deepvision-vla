@@ -43,15 +43,21 @@ tar -xzf "$RUNTIME" -C "$DV_WORK/runtime"
   --root "$DV_WORK" --runtime "$DV_WORK/runtime"
 
 GPU=0  # Choose an idle GPU.
-GPU_UUID=$(nvidia-smi -i "$GPU" --query-gpu=uuid --format=csv,noheader)
-CUDA_VISIBLE_DEVICES="$GPU" "$PI0_PYTHON" -m deepvision_vla.diagnostics.pi0_base run \
-  --root "$DV_WORK" --gpu-uuid "$GPU_UUID" --count 16
-CUDA_VISIBLE_DEVICES="$GPU" "$PI0_PYTHON" -m deepvision_vla.diagnostics.pi0_base run \
-  --root "$DV_WORK" --gpu-uuid "$GPU_UUID" --start 16 --count 150
+"$PI0_PYTHON" -m deepvision_vla.diagnostics.pi0_base run \
+  --root "$DV_WORK" --gpu "$GPU" --count 16
+
+# Optional: plot the 16-episode pilot immediately before running all 150 episodes.
+.venv-report/bin/python -m deepvision_vla.diagnostics.pi0_base_plot \
+  --run "$DV_WORK" --count 16 --output pi0-base-pilot
+
+"$PI0_PYTHON" -m deepvision_vla.diagnostics.pi0_base run \
+  --root "$DV_WORK" --gpu "$GPU" --start 16 --count 150
 
 .venv-report/bin/python -m deepvision_vla.diagnostics.pi0_base_plot \
   --run "$DV_WORK" --output pi0-base-rerun
 ```
+
+Passing `CUDA_VISIBLE_DEVICES="$GPU"` together with `--gpu-uuid "$GPU_UUID"` also remains supported.
 
 The runner verifies the pinned checkpoint and tokenizer. The sample list is deterministic and independent of model output. The runner masks visual token outputs at layers 0, 6, 12, and 16 at 11 retention levels, reusing the same mask ordering and denoising noise within each episode. At full retention it checks that the outputs match the unmasked reference bit for bit.
 

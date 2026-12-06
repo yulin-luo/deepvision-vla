@@ -9,9 +9,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="python -m deepvision_vla.diagnostics",
         description=__doc__,
-        epilog="Prepare modes: fetch, data, plan, launch, qwen-attribution. Plot modes: redraw, aggregate, attribution, verify. Run validates a launch plan by default.",
+        epilog="Prepare modes: fetch, data, plan, launch, qwen-attribution. Plot modes: redraw, summarize, aggregate, attribution, verify. Run and run-probe validate a launch plan by default.",
     )
-    parser.add_argument("command", choices=("prepare", "run", "plot", "attribute"))
+    parser.add_argument("command", choices=("prepare", "run", "run-probe", "plot", "attribute"))
     if not arguments or arguments[0] in ("-h", "--help"):
         parser.print_help()
         return 0
@@ -55,15 +55,20 @@ def main(argv=None):
     elif command == "run":
         from .formal_single_model_watchdog import main as operation
         subcommand = command
+    elif command == "run-probe":
+        from .paper_probe_watchdog import main as operation
+        subcommand = command
     elif command == "plot":
         mode_parser = argparse.ArgumentParser(prog=f"{parser.prog} plot")
-        mode_parser.add_argument("mode", choices=("redraw", "aggregate", "attribution", "verify"))
+        mode_parser.add_argument("mode", choices=("redraw", "summarize", "aggregate", "attribution", "verify"))
         if not remainder or remainder[0] in ("-h", "--help"):
             mode_parser.print_help()
             return 0
         mode, *remainder = remainder
         if mode == "redraw":
             from .formal_reporting_plots import main as operation
+        elif mode == "summarize":
+            from .run_summary import main as operation
         elif mode == "aggregate":
             from .formal_reporting import main as operation
         elif mode == "attribution":

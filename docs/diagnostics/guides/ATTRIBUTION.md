@@ -2,20 +2,21 @@
 
 Use [the example RGB frame](../../../examples/bridgev2-attribution/selected/input/source.jpg) and its [source manifest](../../../examples/bridgev2-attribution/selected/input/source.json). The commands use ordinal 1318 from the BridgeV2 v55 runtime.
 
-Set `DV_CODE` to the root of this checkout in each model's environment and run the commands from that root. Use an idle NVIDIA GPU and a different output path for each run. The three model environments are separate. The CPU plotting environment is shared.
+Set `DV_CODE` to the root of this checkout and run the commands from that root. Use an idle NVIDIA GPU and a different output path for each run. The three model environments are separate (`OPENVLA_PYTHON`, `PI0_PYTHON`, and the Qwen Python 3.10 environment referenced by `QWEN_RUN/launch.json`); `DV_REPORT_PYTHON` is the shared Python 3.12 CPU plotting and Linux supervisor environment from the [BridgeV2 quickstart](../QUICKSTART.md).
 
 ## OpenVLA
 
-Use the environment, pinned checkpoint and asset receipt in the [OpenVLA guide](../install/OPENVLA_ENVIRONMENT.md).
+Use the environment (`$DV_WORK/openvla-env/bin/python`), pinned checkpoint, and asset receipt from the [OpenVLA guide](../install/OPENVLA_ENVIRONMENT.md).
 
 ```bash
 export DV_CODE="$PWD"
+export OPENVLA_PYTHON="$DV_WORK/openvla-env/bin/python"
 export PYTHONPATH="$DV_CODE/src"
 export IMAGE="$DV_CODE/examples/bridgev2-attribution/selected/input/source.jpg"
-export INSTRUCTION=$(python -c 'import json, sys; print(json.load(open(sys.argv[1]))["instruction"])' \\
+export INSTRUCTION=$("$OPENVLA_PYTHON" -c 'import json, sys; print(json.load(open(sys.argv[1]))["instruction"])' \
   "$DV_CODE/examples/bridgev2-attribution/selected/input/source.json")
 
-python -m deepvision_vla.diagnostics attribute openvla \
+"$OPENVLA_PYTHON" -m deepvision_vla.diagnostics attribute openvla \
   --image "$IMAGE" --instruction "$INSTRUCTION" \
   --checkpoint "$DV_WORK/checkpoints/openvla-7b" \
   --asset-receipt "$DV_WORK/receipts/openvla-assets.json" \
@@ -27,11 +28,11 @@ The native forward generates seven action tokens. The gradient target is their t
 
 ## Official Pi0 base
 
-Use the model and tokenizer from [Official Pi0 base](../install/PI0_BASE.md). Set `PI0_WORK` to the same root passed to `fetch` and `prepare`. Preparing the Bridge state calibration does not require running the masking sweep.
+Use the environment (`PI0_PYTHON`), model, and tokenizer from [Official Pi0 base](../install/PI0_BASE.md). Set `PI0_WORK` to the same root passed to `fetch` and `prepare`. Preparing the Bridge state calibration does not require running the masking sweep.
 
 ```bash
 export PYTHONPATH="$DV_CODE/src"
-python -m deepvision_vla.diagnostics attribute pi0-base \
+"$PI0_PYTHON" -m deepvision_vla.diagnostics attribute pi0-base \
   --root "$PI0_WORK" --ordinal 1318 --gpu "$GPU" \
   --output "$DV_WORK/attribution/pi0-base.json"
 ```
@@ -42,20 +43,21 @@ The probe uses one native denoising step at time 0.5 with fixed noise. Its scala
 
 Follow the [Qwen H16 environment and launch guide](../install/QWEN_H16_ENVIRONMENT.md) to obtain the public checkpoint and prepare its drop launch in this checkout. Set `QWEN_RUN` to the prepared run directory. This attribution probe uses the qualified ROI for ordinal 1318 and computes a fresh baseline before capturing gradients through the native H16 action head.
 
+Run both commands below with the Linux Python 3.12 supervisor environment (`DV_REPORT_PYTHON`, which provides `os.pidfd_open` and `signal.pidfd_send_signal`). The prepared launch automatically invokes the pinned Qwen Python 3.10 environment. Choose a `--node-local` directory on a node-local filesystem (not NFS) and use fresh paths for every run:
+
 ```bash
 export PYTHONPATH="$DV_CODE/src"
 export QWEN_PROBE="$DV_WORK/attribution/qwen-probe-1318"
+export QWEN_PROBE_LOCAL="$DV_WORK/attribution/qwen-probe-1318-local"
 
-python -m deepvision_vla.diagnostics attribute qwen-h16 \
+"$DV_REPORT_PYTHON" -m deepvision_vla.diagnostics attribute qwen-h16 \
   --prepared-launch "$QWEN_RUN/launch.json" --ordinal 1318 --gpu "$GPU" \
-  --output "$QWEN_PROBE" --node-local /tmp/deepvision-qwen-attribution-1318
+  --output "$QWEN_PROBE" --node-local "$QWEN_PROBE_LOCAL"
 
 PROBE_SHA=$(sha256sum "$QWEN_PROBE/launch.json" | cut -d' ' -f1)
-python "$DV_CODE/src/deepvision_vla/diagnostics/paper_probe_watchdog.py" \
+"$DV_REPORT_PYTHON" -m deepvision_vla.diagnostics run-probe \
   --launch-plan "$QWEN_PROBE/launch.json" --launch-plan-sha256 "$PROBE_SHA" --execute
 ```
-
-Use a Linux supervisor Python with `os.pidfd_open` and `signal.pidfd_send_signal` for the last command. The prepared launch still uses the pinned model Python.
 
 ## Combine all three outputs on CPU
 

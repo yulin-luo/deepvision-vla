@@ -14,7 +14,7 @@ The ROI masking curves summarize sensitivity across trajectories. The contributi
 
 [Original frame](selected/input/source.jpg) · [Three-model PDF](selected/attribution.pdf) · [Recompute the example](../../docs/diagnostics/guides/ATTRIBUTION.md)
 
-This example contains the original image and the signed and positive token Grad-CAM values for four layers of each model. All three models read the same BridgeData V2 frame and the instruction “fold the cloth from the right to the left side.”
+This example contains the original image and the signed and positive token Grad-CAM values for four layers of each model. All three models read the same BridgeData V2 frame and the instruction “take lid off pot or pan.”
 
 - OpenVLA layers 0, 10, 20, and 30 use cross-entropy on the model's generated action tokens.
 - Official LeRobot π₀ base layers 0, 6, 12, and 16 use the mean squared native flow velocity at a fixed denoising step.
@@ -48,7 +48,7 @@ within each map. Use the shared-scale view to compare strengths across a
 model's layers.
 
 The output contains `attribution.png`, `attribution.pdf`, and `RENDER_RECEIPT.json`. The frame locator and image digest are in [the source manifest](selected/input/source.json).
-For a new QwenVLA-OFT Grad-CAM probe, see the [Qwen H16 guide](../../docs/diagnostics/install/QWEN_H16_ENVIRONMENT.md).
+To recompute the Grad-CAM maps from the released checkpoints for all three models, see the [three-model attribution guide](../../docs/diagnostics/guides/ATTRIBUTION.md).
 
 ## Image credit
 

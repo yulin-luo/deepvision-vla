@@ -3,15 +3,38 @@
 Use the public QwenVLA-OFT H16 runtime export in a dedicated Linux Python 3.10 environment. The checkpoint contains a Qwen3-VL-4B backbone and a shared seven-channel action head with 16 action queries.
 
 ```bash
-python -m venv /path/to/new/qwen-h16-env
-source /path/to/new/qwen-h16-env/bin/activate
-python -m pip install -r requirements/diagnostics-qwen-h16.txt
-python -m pip install -e . --no-deps
+python3.10 -m venv "$DV_WORK/qwen-h16-env"
+source "$DV_WORK/qwen-h16-env/bin/activate"
+python -m pip install -r "$DV_CODE/requirements/diagnostics-qwen-h16.txt"
+python -m pip install -e "$DV_CODE" --no-deps
+python -m pip check
 ```
 
-Install `transformers==4.57.0` for the Python dependencies. Set the model
+Or with `uv` (pass `--index-strategy unsafe-best-match` because the requirements file uses `--extra-index-url` for CUDA 13.0):
+
+```bash
+uv venv --python 3.10 "$DV_WORK/qwen-h16-env"
+uv pip install --python "$DV_WORK/qwen-h16-env/bin/python" --index-strategy unsafe-best-match \
+  -r "$DV_CODE/requirements/diagnostics-qwen-h16.txt"
+uv pip install --python "$DV_WORK/qwen-h16-env/bin/python" -e "$DV_CODE" --no-deps
+```
+
+Keep `transformers==4.57.0` pinned (even though PyPI marks `4.57.0` as yanked, the vendored `model_runtime/` code and seals are verified against this exact release). Set the model
 factory's `source_root` to `model_runtime/` from the DeepVision-VLA checkout.
 The loader verifies the vendor hashes in `configs/diagnostics/qwen-h16-vendor-seals.json`. Use the processor and action statistics supplied with the export.
+
+Verify the pinned imports on CPU before launching a GPU run:
+
+```bash
+CUDA_VISIBLE_DEVICES='' "$DV_WORK/qwen-h16-env/bin/python" - <<'PY'
+import tokenizers
+import transformers
+from deepvision_vla.diagnostics.adapters.qwen_h16 import load_qwen_h16
+assert transformers.__version__ == '4.57.0'
+assert tokenizers.__version__ == '0.22.2'
+print('Qwen H16 imports ready')
+PY
+```
 
 ## Obtain the H16 runtime checkpoint
 

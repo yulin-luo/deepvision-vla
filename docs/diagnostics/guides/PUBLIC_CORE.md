@@ -15,6 +15,8 @@ python -m deepvision_vla.diagnostics prepare data --help
 python -m deepvision_vla.diagnostics prepare plan --help
 python -m deepvision_vla.diagnostics prepare launch --help
 python -m deepvision_vla.diagnostics run --help
+python -m deepvision_vla.diagnostics run-probe --help
+python -m deepvision_vla.diagnostics plot summarize --help
 python -m deepvision_vla.diagnostics plot aggregate --help
 python -m deepvision_vla.diagnostics plot redraw --help
 python -m deepvision_vla.diagnostics plot attribution --help
@@ -35,7 +37,9 @@ sealed source, runtime, assets and execution permit. Run the parent with a
 Python build that provides Linux pidfds, such as the verified Python 3.12
 environment. The model runs in its own configured Python environment.
 
-`plot aggregate` generates an analysis report from completed runs.
+`run-probe` validates and supervises a prepared single-frame attribution probe (such as QwenVLA-OFT H16 Grad-CAM).
+`plot summarize` verifies a single completed run (16-image pilot or 1,500-image sweep) on CPU and writes `summary.json`, `summary.csv`, `curve.png`, and `curve.pdf` without requiring an internal three-model permit.
+`plot aggregate` generates the archived three-model formal analysis report from completed runs.
 `plot redraw` reads a saved report and its artifact manifest and recreates the
 plots without rebuilding model inputs or loading a policy.
 

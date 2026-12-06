@@ -240,10 +240,27 @@ def batched(tensor, size):
     return tensor.expand(size, *tensor.shape[1:]).contiguous()
 
 
+def disable_tf32(torch_module):
+    """Keep float32 vision and matmul ops exact across Ampere/Hopper GPUs."""
+    torch_module.backends.cuda.matmul.allow_tf32 = False
+    torch_module.backends.cudnn.allow_tf32 = False
+
+
+def resolve_gpu_uuid(gpu_index):
+    uuid = subprocess.check_output(
+        ["nvidia-smi", "-i", str(gpu_index), "--query-gpu=uuid", "--format=csv,noheader"],
+        text=True,
+    ).strip()
+    if not uuid:
+        raise ValueError(f"Could not resolve GPU UUID for physical GPU {gpu_index}")
+    return uuid
+
+
 def measure(policy, tokenizer, source, plan, batch_size, audit):
     import torch
     from lerobot.utils.constants import OBS_LANGUAGE_ATTENTION_MASK, OBS_LANGUAGE_TOKENS
 
+    disable_tf32(torch)
     batch = prepared_batch(policy, tokenizer, source, plan, "cuda")
     model = policy.model
     layers = model.paligemma_with_expert.paligemma.model.language_model.layers
@@ -319,11 +336,7 @@ def measure(policy, tokenizer, source, plan, batch_size, audit):
     }
 
 
-def run(root, start, count, batch, gpu_uuid):
-    import torch
-    from sentencepiece import SentencePieceProcessor
-    from deepvision_vla.runtime.gpu_lease import gpu_lease
-
+def run(root, start, count, batch, gpu_uuid, *, auto_cuda_visible=False):
     assert 0 <= start < count <= 150 and batch >= 2
     plan_path = root / "COHORT150.json"
     plan = read(plan_path)
@@ -338,8 +351,17 @@ def run(root, start, count, batch, gpu_uuid):
     assert not processes, "Choose an idle GPU"
     index, pci = [x.strip() for x in subprocess.check_output(
         ["nvidia-smi","-i",gpu_uuid,"--query-gpu=index,pci.bus_id","--format=csv,noheader"],text=True).strip().split(",")]
+    if auto_cuda_visible and "CUDA_VISIBLE_DEVICES" not in os.environ:
+        os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
+        os.environ["CUDA_VISIBLE_DEVICES"] = index
     if os.environ.get("CUDA_VISIBLE_DEVICES") != index:
         raise ValueError(f"Set CUDA_VISIBLE_DEVICES={index} for the selected GPU")
+
+    import torch
+    from sentencepiece import SentencePieceProcessor
+    from deepvision_vla.runtime.gpu_lease import gpu_lease
+
+    disable_tf32(torch)
     from deepvision_vla.diagnostics.resources import verify_cuda_pci
     tokenizer_path = root / "paligemma_tokenizer.model"
     tokenizer_sha = digest(tokenizer_path)
@@ -369,16 +391,18 @@ def run(root, start, count, batch, gpu_uuid):
             print(json.dumps({k: result[k] for k in ("ordinal","hook_calls","seconds","cuda_peak_bytes")}), flush=True)
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("fetch", "prepare", "run"))
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--runtime", type=Path)
-    parser.add_argument("--gpu-uuid")
+    gpu_group = parser.add_mutually_exclusive_group()
+    gpu_group.add_argument("--gpu", type=int, help="Zero-based physical NVIDIA GPU index.")
+    gpu_group.add_argument("--gpu-uuid", help="NVIDIA GPU UUID (requires matching CUDA_VISIBLE_DEVICES).")
     parser.add_argument("--start", type=int, default=0, help="Zero-based first cohort row.")
     parser.add_argument("--count", type=int, default=16, help="Exclusive cohort row limit.")
     parser.add_argument("--batch", type=int, default=4)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.action == "fetch":
         fetch(args.root)
     elif args.action == "prepare":
@@ -386,9 +410,14 @@ def main():
             parser.error("prepare requires --runtime")
         prepare(args.root, args.runtime)
     else:
-        if not args.gpu_uuid:
-            parser.error("run requires --gpu-uuid")
-        run(args.root, args.start, args.count, args.batch, args.gpu_uuid)
+        if args.gpu is not None:
+            if args.gpu < 0:
+                parser.error("--gpu must be non-negative")
+            run(args.root, args.start, args.count, args.batch, resolve_gpu_uuid(args.gpu), auto_cuda_visible=True)
+        elif args.gpu_uuid:
+            run(args.root, args.start, args.count, args.batch, args.gpu_uuid)
+        else:
+            parser.error("run requires --gpu or --gpu-uuid")
 
 
 if __name__ == "__main__":
