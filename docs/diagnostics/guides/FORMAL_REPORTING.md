@@ -55,8 +55,8 @@ python -m deepvision_vla.diagnostics plot redraw \
 
 The overview reads the saved primary-metric means and confidence intervals. It
 shows the verified action error for OpenVLA, source-bound dataset-reference
-error for Bridge Pi0, and prediction drift for Qwen H16. Each model has a common
-vertical scale across its layers and its own paired episode count. Separate full
+error for Bridge Pi0, and prediction drift for Qwen H16. All three models share a common
+vertical axis (with native MSE units labeled above each column) and display their paired episode counts. Separate full
 redraws include the normalized Qwen drift and all matched-control comparisons.
 
 ## Verify published curve values

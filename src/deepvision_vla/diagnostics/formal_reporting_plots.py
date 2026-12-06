@@ -209,7 +209,7 @@ def plot_primary_overview(report, output, report_sha256):
             for i, layer in enumerate(LAYERS[model]):
                 row, col = divmod(i, 2)
                 ax = fig.add_subplot(layout[row, start + col],
-                                     sharey=group[0] if group else None)
+                                     sharey=axes[0] if axes else None)
                 group.append(ax)
                 axes.append(ax)
                 indices = [panel["points"].index(f"{region}|L{layer}|K{k}") for k in range(11)]
@@ -223,6 +223,7 @@ def plot_primary_overview(report, output, report_sha256):
                 ax.set_xlim(-0.02, 1.02)
                 ax.set_xticks([0, 0.5, 1])
                 ax.tick_params(labelbottom=row == 1, labelleft=col == 0, length=3, pad=3)
+                ax.set_ylim(bottom=0)
                 ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
                 ax.set_title(f"Layer {layer}", loc="left", fontsize=9, fontweight="medium", pad=5)
                 if panel["paired_sources"] == 0:
@@ -250,7 +251,7 @@ def plot_primary_overview(report, output, report_sha256):
                  fontsize=10, color="#273547")
         fig.text(0.055, 0.077, "Mean and pointwise 95% paired-source CI. Dashed line shows full retention.",
                  fontsize=8, color="#526375")
-        fig.text(0.055, 0.043, "Each model has its own vertical scale. Qwen layer 0 masking precedes DeepStack reinjection.",
+        fig.text(0.055, 0.043, "All three models share a common vertical axis (native MSE units are labeled above each model). Qwen layer 0 masking precedes DeepStack reinjection.",
                  fontsize=8, color="#526375")
         if synthetic:
             fig.text(0.5, 0.5, "SYNTHETIC FIXTURE", ha="center", va="center",

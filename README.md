@@ -57,140 +57,35 @@ The code supports **image inference, single-GPU RLBench-10 evaluation, and Bridg
   <img src="assets/bridgev2-paper-figure2.png" alt="Paper Figure 2. Layer-wise ROI masking curves and contribution maps for OpenVLA, Pi0, and QwenVLA-OFT" width="880">
 </p>
 
-[Figure 2 from the paper](https://arxiv.org/html/2603.15618v1#S3.SS2) · [Full-resolution figure](assets/bridgev2-paper-figure2.png) · [Full diagnostic guide](docs/diagnostics/QUICKSTART.md)
+[Figure 2 from the paper](https://arxiv.org/html/2603.15618v1#S3.SS2) · [Full-resolution figure](assets/bridgev2-paper-figure2.png)
 
-The diagnostic suite covers **all three model families** — **OpenVLA-7B**, **π₀**, and **QwenVLA-OFT (H16)** — on the released 1,500-episode [BridgeV2 ROI dataset](https://huggingface.co/datasets/lyl010221-pku/deepvision-vla-bridgev2-roi), including layer-wise ROI masking curves, single-frame Grad-CAM contribution maps, and CPU verification and redrawing.
+Our diagnostic suite covers **OpenVLA-7B**, **π₀**, and **QwenVLA-OFT (H16)** on the released 1,500-episode [BridgeV2 ROI dataset](https://huggingface.co/datasets/lyl010221-pku/deepvision-vla-bridgev2-roi), including layer-wise ROI masking, Grad-CAM contribution maps, and CPU verification/redrawing.
 
-### Reproduced three-model masking curves
+### Layer-wise ROI masking (1,500 BridgeData V2 episodes)
 
 <p align="center">
-  <img src="assets/bridgev2-reproduced-overview.png" alt="Reproduced layer-wise ROI masking curves for OpenVLA, Bridge Pi0, and QwenVLA-OFT across 1,500 BridgeData V2 episodes" width="880">
+  <img src="assets/bridgev2-overview-1500.png" alt="Layer-wise ROI masking curves for OpenVLA, Bridge Pi0, and QwenVLA-OFT across 1,500 BridgeData V2 episodes" width="880">
 </p>
 
-*Redrawn directly from the released 1,500-episode diagnostic archive (`plot verify` & `plot redraw --overview`). Across all three models, masking task-relevant ROI tokens strongly impacts shallow layers while deep layers show much weaker sensitivity.*
+*Generated directly from the released 1,500-episode diagnostic archive (`plot verify` & `plot redraw --overview`). Across all three models, masking task-relevant ROI tokens strongly impacts shallow layers while deep layers show much weaker sensitivity.*
 
-| Model | Public checkpoint | Layers | Metric & reproduction route | Setup guide |
+| Model | Public checkpoint | Layers | Metric & scope | Guide |
 | --- | --- | --- | --- | --- |
-| **OpenVLA-7B** | [`openvla/openvla-7b`](https://huggingface.co/openvla/openvla-7b) | 0, 10, 20, 30 | First-step action GT MSE (16-image pilot or full 1,500 episodes) | [OpenVLA setup](docs/diagnostics/install/OPENVLA_ENVIRONMENT.md) |
-| **π₀** | [`lerobot/pi0_base`](https://huggingface.co/lerobot/pi0_base) | 0, 6, 12, 16 | Archived 1,500-ep Bridge-adapted π₀ curves shown above; public GPU rerun uses official LeRobot π₀ base (16 or 150 episodes, prediction drift, [curve](examples/bridgev2-pi0-base/pi0-base-bridgev2.png)) so anyone can reproduce with official weights | [Official π₀ base setup](docs/diagnostics/install/PI0_BASE.md) |
-| **QwenVLA-OFT (H16)** | [`deepvision-vla-qwenvla-oft-h16`](https://huggingface.co/lyl010221-pku/deepvision-vla-qwenvla-oft-h16) | 0, 12, 24, 34 | H16 prediction drift + supplemental H1 action MSE (16-image pilot or full 1,500 episodes) | [Qwen H16 setup](docs/diagnostics/install/QWEN_H16_ENVIRONMENT.md) |
+| **OpenVLA-7B** | [`openvla/openvla-7b`](https://huggingface.co/openvla/openvla-7b) | 0, 10, 20, 30 | First-step action GT MSE (16-image pilot or full 1,500 episodes) | [OpenVLA guide](docs/diagnostics/install/OPENVLA_ENVIRONMENT.md) |
+| **π₀** | [`lerobot/pi0_base`](https://huggingface.co/lerobot/pi0_base) | 0, 6, 12, 16 | 1,500-ep Bridge-adapted π₀ archive shown above; public GPU script uses official LeRobot π₀ base (16 or 150 episodes, prediction drift, [curve](examples/bridgev2-pi0-base/pi0-base-bridgev2.png)) | [Official π₀ base guide](docs/diagnostics/install/PI0_BASE.md) |
+| **QwenVLA-OFT (H16)** | [`deepvision-vla-qwenvla-oft-h16`](https://huggingface.co/lyl010221-pku/deepvision-vla-qwenvla-oft-h16) | 0, 12, 24, 34 | H16 prediction drift + supplemental H1 action MSE (16-image pilot or full 1,500 episodes) | [Qwen H16 guide](docs/diagnostics/install/QWEN_H16_ENVIRONMENT.md) |
 
-### Reproduced three-model Grad-CAM contribution maps
+### Layer-wise Grad-CAM contribution maps
 
 <p align="center">
-  <img src="examples/bridgev2-attribution/selected/attribution.png" alt="Reproduced three-model Grad-CAM contribution maps across layers for OpenVLA, Official Pi0 base, and QwenVLA-OFT" width="760">
+  <img src="examples/bridgev2-attribution/selected/attribution.png" alt="Layer-wise Grad-CAM contribution maps for OpenVLA, Official Pi0 base, and QwenVLA-OFT" width="760">
 </p>
 
-### Quick reproduction (all three models)
-
-#### 1. Verify and redraw the three-model curves and Grad-CAMs on CPU
-
-No GPU or model weights are required (uses Python 3.12, `uv`, and the `hf` CLI):
-
-```bash
-export DV_CODE="$PWD" DV_WORK="$HOME/deepvision-bridgev2-v55"
-export DV_DATASET="lyl010221-pku/deepvision-vla-bridgev2-roi"
-export DV_REV="0f4641b190ee15fe896c6dd207c694231d9d3530"
-
-uv venv --python 3.12 "$DV_WORK/report-env"
-export DV_REPORT_PYTHON="$DV_WORK/report-env/bin/python"
-uv pip install --python "$DV_REPORT_PYTHON" -r requirements/diagnostics-analysis.txt
-uv pip install --python "$DV_REPORT_PYTHON" --no-deps -e .
-
-# Verify and redraw the 1,500-episode three-model masking overview
-hf download "$DV_DATASET" refs/source_index.json results/bridgev2-v55-results.tar.gz \
-  --repo-type dataset --revision "$DV_REV" --local-dir "$DV_WORK/hf"
-mkdir -p "$DV_WORK/saved-results"
-tar -xzf "$DV_WORK/hf/results/bridgev2-v55-results.tar.gz" -C "$DV_WORK/saved-results"
-"$DV_REPORT_PYTHON" -m deepvision_vla.diagnostics plot verify \
-  --report "$DV_WORK/saved-results/report.json" \
-  --source-index "$DV_WORK/hf/refs/source_index.json" \
-  --source-index-sha256 6d6224cafbeb9485fbdc21c6b83afab35d0495b4db76b9533b93ee1ecf5b9417
-"$DV_REPORT_PYTHON" -m deepvision_vla.diagnostics plot redraw \
-  --report "$DV_WORK/saved-results/report.json" --overview --output "$DV_WORK/overview"
-
-# Redraw the shared-frame three-model Grad-CAM figure from saved token scores
-"$DV_REPORT_PYTHON" -m deepvision_vla.diagnostics plot attribution \
-  --image examples/bridgev2-attribution/selected/input/source.jpg \
-  --result examples/bridgev2-attribution/selected/tokens/openvla.json \
-  --result examples/bridgev2-attribution/selected/tokens/pi0-base.json \
-  --result examples/bridgev2-attribution/selected/tokens/qwen-h16.json \
-  --output "$DV_WORK/attribution-redraw"
-```
-
-#### 2. Download the 48 MB runtime panel and build the 16-image pilot plan
-
-For live GPU inference, unpack the pre-packaged 1,500-frame runtime bundle (no full BridgeData V2 TFRecord download needed) and build the fast 16-image pilot plan:
-
-```bash
-hf download "$DV_DATASET" runtime/bridgev2-v55-runtime.tar.gz \
-  --repo-type dataset --revision "$DV_REV" --local-dir "$DV_WORK/hf"
-mkdir -p "$DV_WORK/runtime"
-tar -xzf "$DV_WORK/hf/runtime/bridgev2-v55-runtime.tar.gz" -C "$DV_WORK/runtime"
-
-export PANEL="$DV_WORK/runtime/panel" INPUTS="$DV_WORK/runtime/inputs" \
-       NATIVE_METADATA="$DV_WORK/runtime/metadata" PLAN="$DV_WORK/pilot-plan"
-INVENTORY_SHA=$(sha256sum "$PANEL/inventory.json" | cut -d' ' -f1)
-ORDER_SHA=$("$DV_REPORT_PYTHON" -c 'import json,sys;print(json.load(open(sys.argv[1]))["source_id_order_sha256"])' "$INPUTS/PROVENANCE.json")
-"$DV_REPORT_PYTHON" -m deepvision_vla.diagnostics prepare plan \
-  --inventory "$PANEL/inventory.json" --annotations "$INPUTS/annotations.json" \
-  --geometries "$INPUTS/geometries.jsonl" --profiles "$INPUTS/profiles.json" \
-  --expected-inventory-sha256 "$INVENTORY_SHA" --expected-id-order-sha256 "$ORDER_SHA" \
-  --inventory-revision bridge1500-v55 --bank-revision bridge1500-ai-reviewed-role-candidates-v55 \
-  --include-interaction-in-primary \
-  --pilot-source-ordinals configs/diagnostics/bridgev2-pilot-ordinals.json \
-  --output "$PLAN"
-```
-
-#### 3. Run GPU ROI masking and plot curves for each model
-
-Install each model's isolated environment and download its checkpoint using the [setup guides](docs/diagnostics/install/README.md), then run on an idle Linux GPU (each 16-episode pilot takes ~3–4 minutes on an H100):
-
-- **OpenVLA-7B** ([setup](docs/diagnostics/install/OPENVLA_ENVIRONMENT.md)):
-
-```bash
-"$DV_REPORT_PYTHON" -m deepvision_vla.diagnostics prepare launch \
-  --model openvla --gpu 0 --panel "$PANEL" --inputs "$INPUTS" --metadata "$NATIVE_METADATA" --plan "$PLAN" \
-  --model-python "$DV_WORK/openvla-env/bin/python" --checkpoint "$DV_WORK/checkpoints/openvla-7b" \
-  --checkpoint-inventory docs/diagnostics/install/files/openvla-inventory.json \
-  --asset-receipt "$DV_WORK/receipts/openvla-assets.json" \
-  --output "$DV_WORK/runs/openvla-pilot" --node-local "$DV_WORK/runs/openvla-pilot-local"
-"$DV_REPORT_PYTHON" -m deepvision_vla.diagnostics run \
-  --launch-plan "$DV_WORK/runs/openvla-pilot/launch.json" \
-  --launch-plan-sha256 "$(sha256sum "$DV_WORK/runs/openvla-pilot/launch.json" | cut -d' ' -f1)" --execute
-"$DV_REPORT_PYTHON" -m deepvision_vla.diagnostics plot summarize \
-  --run "$DV_WORK/runs/openvla-pilot" --output "$DV_WORK/runs/openvla-pilot-summary"
-```
-
-- **Official π₀ base** ([setup](docs/diagnostics/install/PI0_BASE.md)):
-
-```bash
-"$PI0_PYTHON" -m deepvision_vla.diagnostics.pi0_base fetch --root "$DV_WORK/pi0-base"
-"$PI0_PYTHON" -m deepvision_vla.diagnostics.pi0_base prepare --root "$DV_WORK/pi0-base" --runtime "$DV_WORK/runtime"
-"$PI0_PYTHON" -m deepvision_vla.diagnostics.pi0_base run --root "$DV_WORK/pi0-base" --gpu 0 --count 16
-"$DV_REPORT_PYTHON" -m deepvision_vla.diagnostics.pi0_base_plot \
-  --run "$DV_WORK/pi0-base" --count 16 --output "$DV_WORK/runs/pi0-base-pilot-summary"
-```
-
-- **QwenVLA-OFT H16** ([setup](docs/diagnostics/install/QWEN_H16_ENVIRONMENT.md)):
-
-```bash
-"$DV_REPORT_PYTHON" -m deepvision_vla.diagnostics prepare launch \
-  --model qwen_h16 --gpu 0 --panel "$PANEL" --inputs "$INPUTS" --metadata "$NATIVE_METADATA" --plan "$PLAN" \
-  --model-python "$DV_WORK/qwen-h16-env/bin/python" --checkpoint "$DV_WORK/checkpoints/qwenvla-oft-h16" \
-  --checkpoint-inventory configs/diagnostics/qwen-h16-runtime-export-inventory.json \
-  --asset-receipt "$DV_WORK/qwen-h16-asset-receipt.json" \
-  --qwen-processor "$DV_WORK/checkpoints/qwenvla-oft-h16/processor" \
-  --qwen-statistics "$DV_WORK/checkpoints/qwenvla-oft-h16/action_statistics.json" \
-  --output "$DV_WORK/runs/qwen-h16-pilot" --node-local "$DV_WORK/runs/qwen-h16-pilot-local"
-"$DV_REPORT_PYTHON" -m deepvision_vla.diagnostics run \
-  --launch-plan "$DV_WORK/runs/qwen-h16-pilot/launch.json" \
-  --launch-plan-sha256 "$(sha256sum "$DV_WORK/runs/qwen-h16-pilot/launch.json" | cut -d' ' -f1)" --execute
-"$DV_REPORT_PYTHON" -m deepvision_vla.diagnostics plot summarize \
-  --run "$DV_WORK/runs/qwen-h16-pilot" --output "$DV_WORK/runs/qwen-h16-pilot-summary"
-```
-
-To recompute the shared-frame **Grad-CAM** maps on GPU from all three checkpoints, follow the [three-model attribution guide](docs/diagnostics/guides/ATTRIBUTION.md). For full 1,500-episode sweeps, semantic controls, and action-reference checks, see the [BridgeV2 diagnostic quick start](docs/diagnostics/QUICKSTART.md) and [Bridge action alignment audit](docs/diagnostics/reference/BRIDGE_ACTION_ALIGNMENT.md).
+**Run the diagnostic workflows:**
+- **CPU verification & figure redrawing** (no GPU required): [BridgeV2 diagnostic quick start](docs/diagnostics/QUICKSTART.md) · [Grad-CAM CPU redraw](examples/bridgev2-attribution/README.md#reproduce-grad-cam-on-a-shared-frame)
+- **GPU ROI masking** (16-image pilot or 1,500-episode sweep + `plot summarize`): [Quick start](docs/diagnostics/QUICKSTART.md) + per-model guides in the table above
+- **GPU Grad-CAM attribution** (all three models): [Three-model attribution guide](docs/diagnostics/guides/ATTRIBUTION.md)
+- **Bridge action-reference audit**: [Bridge action alignment](docs/diagnostics/reference/BRIDGE_ACTION_ALIGNMENT.md)
 
 ## 🚀 Quick start
 
