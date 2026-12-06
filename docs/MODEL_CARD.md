@@ -1,6 +1,6 @@
 # DeepVision-VLA — RLBench-10 model card
 
-[Model repository](https://huggingface.co/lyl010221-pku/deepvision-vla-rlbench10) · [Paper](https://arxiv.org/abs/2603.15618)
+[Model repository](https://huggingface.co/lyl010221-pku/deepvision-vla-rlbench10) · [HF Collection](https://huggingface.co/collections/lyl010221-pku/deepvision-vla-6b030965d2acd95487d39617) · [Project Page](https://deepvision-vla.github.io/) · [Paper (ACM MM 2026)](https://arxiv.org/abs/2603.15618)
 
 ## Model
 
@@ -33,3 +33,15 @@ Use the supplied [image inference](rlbench/IMAGE_INFERENCE.md) or [RLBench evalu
 ## Licences
 
 Qwen-derived weights retain Apache 2.0 terms. DINOv3-derived weights retain the separate DINOv3 licence. Source code and simulator components have their own applicable terms; see [third-party notices](../THIRD_PARTY_NOTICES.md) and the model repository's `LICENSES/` directory.
+
+## Citation
+
+```bibtex
+@inproceedings{luo2026deepvision,
+  title = {Look Before Acting: Enhancing Vision Foundation Representations for Vision-Language-Action Models},
+  author = {Luo, Yulin and Chen, Hao and Wu, Zhuangzhe and Sui, Bowen and Liu, Jiaming and Gu, Chenyang and Liu, Zhuoyang and Jia, Peng and Heng, Pheng-Ann and Zhang, Shanghang},
+  booktitle = {Proceedings of the 34th ACM International Conference on Multimedia},
+  year = {2026},
+  doi = {10.1145/3767308.3835774}
+}
+```

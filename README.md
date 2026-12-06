@@ -57,7 +57,7 @@ The code supports **image inference, single-GPU RLBench-10 evaluation, and Bridg
   <img src="assets/bridgev2-paper-figure2.png" alt="Paper Figure 2. Layer-wise ROI masking curves and contribution maps for OpenVLA, Pi0, and QwenVLA-OFT" width="880">
 </p>
 
-[Figure 2 from the paper](https://arxiv.org/html/2603.15618v1#S3.SS2) · [Full-resolution figure](assets/bridgev2-paper-figure2.png)
+[Figure 2 from the paper](https://arxiv.org/html/2603.15618#S3.SS2) · [Full-resolution figure](assets/bridgev2-paper-figure2.png)
 
 Our diagnostic suite covers **OpenVLA-7B**, **π₀**, and **QwenVLA-OFT (H16)** on the released 1,500-episode [BridgeV2 ROI dataset](https://huggingface.co/datasets/lyl010221-pku/deepvision-vla-bridgev2-roi), including layer-wise ROI masking, Grad-CAM contribution maps, and CPU verification/redrawing.
 

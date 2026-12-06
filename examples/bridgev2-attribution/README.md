@@ -4,7 +4,7 @@
 
 <img src="../../assets/bridgev2-paper-figure2.png" alt="Paper Figure 2. Layer-wise ROI masking curves and contribution maps for OpenVLA, Pi0, and QwenVLA-OFT" width="880" />
 
-[Figure 2 from the paper](https://arxiv.org/html/2603.15618v1#S3.SS2) · [Full-resolution figure](../../assets/bridgev2-paper-figure2.png)
+[Figure 2 from the paper](https://arxiv.org/html/2603.15618#S3.SS2) · [Full-resolution figure](../../assets/bridgev2-paper-figure2.png)
 
 The ROI masking curves summarize sensitivity across trajectories. The contribution maps illustrate the paper's example.
 
