@@ -78,7 +78,7 @@ Our diagnostic suite covers **OpenVLA-7B**, **π₀**, and **QwenVLA-OFT (H16)**
 ### Layer-wise Grad-CAM contribution maps
 
 <p align="center">
-  <img src="examples/bridgev2-attribution/selected/attribution.png" alt="Layer-wise Grad-CAM contribution maps for OpenVLA, Official Pi0 base, and QwenVLA-OFT" width="760">
+  <img src="examples/bridgev2-attribution/selected/attribution.png" alt="Layer-wise Grad-CAM contribution maps for OpenVLA, Official Pi0 base, and QwenVLA-OFT" width="640">
 </p>
 
 **Run the diagnostic workflows:**
